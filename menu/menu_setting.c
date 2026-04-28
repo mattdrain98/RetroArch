@@ -19544,7 +19544,6 @@ static bool setting_append_list(
                   parent_group,
                   general_write_handler,
                   general_read_handler);
-            (*list)[list_info->index - 1].action_ok = &setting_action_ok_uint;
             menu_settings_list_current_add_range(list, list_info, 0.2, 5.0, 0.01, true, true);
          }
 
@@ -19553,20 +19552,24 @@ static bool setting_append_list(
          {
             /* only XMB uses these values, don't show
              * them on other drivers. */
-            CONFIG_UINT(
-                  list, list_info,
-                  &settings->uints.menu_xmb_alpha_factor,
-                  MENU_ENUM_LABEL_XMB_ALPHA_FACTOR,
-                  MENU_ENUM_LABEL_VALUE_XMB_ALPHA_FACTOR,
-                  DEFAULT_XMB_ALPHA_FACTOR,
-                  &group_info,
-                  &subgroup_info,
-                  parent_group,
-                  general_write_handler,
-                  general_read_handler);
-            (*list)[list_info->index - 1].action_ok = &setting_action_ok_uint;
-            menu_settings_list_current_add_range(list, list_info, 0, 100, 1, true, true);
 
+            CONFIG_FLOAT(
+               list, list_info,
+               &settings->floats.menu_xmb_active_item_zoom,
+               MENU_ENUM_LABEL_XMB_ACTIVE_ITEM_ZOOM,
+               MENU_ENUM_LABEL_VALUE_XMB_ACTIVE_ITEM_ZOOM,
+               DEFAULT_XMB_ACTIVE_ITEM_ZOOM,
+               "%.2f",
+               &group_info,
+               &subgroup_info,
+               parent_group,
+               general_write_handler,
+               general_read_handler);
+               (*list)[list_info->index - 1].action_ok = &setting_action_ok_uint;
+               menu_settings_list_current_add_range(list, list_info, 0.1f, 3.0f, 0.01f, true, true);
+
+
+               
             CONFIG_UINT(
                   list, list_info,
                   &settings->uints.menu_xmb_vertical_fade_factor,
@@ -19578,11 +19581,12 @@ static bool setting_append_list(
                   parent_group,
                   general_write_handler,
                   general_read_handler);
-            (*list)[list_info->index - 1].action_ok    = &setting_action_ok_uint;
             (*list)[list_info->index - 1].action_left  = &setting_uint_action_left_with_refresh;
+            (*list)[list_info->index - 1].action_ok = &setting_action_ok_uint;
             (*list)[list_info->index - 1].action_right = &setting_uint_action_right_with_refresh;
             menu_settings_list_current_add_range(list, list_info, 0, 500, 1, true, true);
 
+               
             CONFIG_UINT(
                   list, list_info,
                   &settings->uints.menu_xmb_current_menu_icon,

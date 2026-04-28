@@ -1697,6 +1697,10 @@ MSG_HASH(
    "Colour Theme Alpha Factor"
    )
 MSG_HASH(
+   MENU_ENUM_LABEL_VALUE_XMB_ACTIVE_ITEM_ZOOM,
+   "Active Item Zoom Factor"
+   )
+MSG_HASH(
    MENU_ENUM_LABEL_VALUE_MENU_FONT_COLOR_RED,
    "Font Colour (Red)"
    )

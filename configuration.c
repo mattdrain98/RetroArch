@@ -2366,6 +2366,7 @@ static struct config_float_setting *populate_settings_float(
    SETTING_FLOAT("rgui_particle_effect_speed",   &settings->floats.menu_rgui_particle_effect_speed, true, DEFAULT_RGUI_PARTICLE_EFFECT_SPEED, false);
 #endif
 #if defined(HAVE_MATERIALUI) || defined(HAVE_XMB) || defined(HAVE_OZONE)
+   SETTING_FLOAT("xmb_active_item_zoom",     &settings->floats.menu_xmb_active_item_zoom, true, DEFAULT_XMB_ACTIVE_ITEM_ZOOM, false);
    SETTING_FLOAT("menu_screensaver_animation_speed", &settings->floats.menu_screensaver_animation_speed, true, DEFAULT_MENU_SCREENSAVER_ANIMATION_SPEED, false);
 #endif
 #ifdef HAVE_OZONE

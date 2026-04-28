@@ -1161,6 +1161,7 @@
 #define MENU_ENUM_LABEL_WIFI_SETTINGS_STR "wifi_settings"
 #define MENU_ENUM_LABEL_BLUETOOTH_SETTINGS_STR "bluetooth_settings"
 #define MENU_ENUM_LABEL_XMB_ALPHA_FACTOR_STR "xmb_alpha_factor"
+#define MENU_ENUM_LABEL_XMB_ACTIVE_ITEM_ZOOM_STR "xmb_active_item_zoom"
 #define MENU_ENUM_LABEL_MENU_FONT_COLOR_RED_STR "menu_font_color_red"
 #define MENU_ENUM_LABEL_MENU_FONT_COLOR_GREEN_STR "menu_font_color_green"
 #define MENU_ENUM_LABEL_MENU_FONT_COLOR_BLUE_STR "menu_font_color_blue"

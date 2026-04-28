@@ -5672,18 +5672,17 @@ static int xmb_draw_item(
       {
          float gfx_icon_width_draw, gfx_icon_height_draw, gfx_icon_aspect;
          float gfx_icon_x_end = icon_x + xmb->icon_size;
-         float zoom_mp        = (xmb->use_ps3_layout) ? 2.0f : 1.0f;
+         float zoom_mp = settings->floats.menu_xmb_active_item_zoom;
          bool zoom            = (i == current);
 
          texture = node->thumbnail_icon.icon.texture;
 
-         /* Show selected item as "current menu" icon instead */
          if (zoom)
-            gfx_display_set_alpha(color, 0);
-
+            gfx_display_set_alpha(color, 0);  
+   
          /* More active zoom */
-         if (zoom)
-            gfx_icon_height = (xmb->icon_size * zoom_mp);
+         
+         gfx_icon_height = xmb->icon_size * (zoom ? 0.0f : node->zoom);
 
          /* More width room for non-squares */
          gfx_icon_width  = (gfx_icon_height * 1.5f);
@@ -5734,8 +5733,14 @@ static int xmb_draw_item(
          }
 
          gfx_icon_y = icon_y - (gfx_icon_height - gfx_icon_height_draw) / 2.0f;
+
+         if (!zoom)
+            gfx_icon_x += xmb->icon_size * .15f; 
+
          if (zoom && xmb->use_ps3_layout)
             gfx_icon_y += (xmb->icon_size / 1.5f);
+            
+      
 
          gfx_icon_width  = gfx_icon_width_draw;
          gfx_icon_height = gfx_icon_height_draw;
@@ -5756,7 +5761,7 @@ static int xmb_draw_item(
             height,
             xmb->alpha,
             0,
-            scale_factor,
+            (show_icon_thumbnail) ? 1.0f : scale_factor,
             &color[0],
             xmb->shadow_offset / 2,
             mymat);
@@ -6318,12 +6323,14 @@ static int xmb_menu_entry_action(
 
 static void xmb_layout_common(xmb_handle_t *xmb, float scale_factor, unsigned new_font_size)
 {
+   settings_t *settings = config_get_ptr();
+
    float margins_title           = xmb->margins_title;
    float margins_title_h_offset  = xmb->margins_title_horizontal_offset;
 
    xmb->categories_active_zoom   = 1.0f;
    xmb->categories_passive_zoom  = 0.5f;
-   xmb->items_active_zoom        = 1.0f;
+   xmb->items_active_zoom        = settings->floats.menu_xmb_active_item_zoom;
    xmb->items_passive_zoom       = 0.5f;
 
    xmb->categories_active_alpha  = 1.0f;
@@ -8424,9 +8431,10 @@ static void xmb_frame(void *data, video_frame_info_t *video_info)
          && settings->uints.menu_icon_thumbnails)
    {
       gfx_thumbnail_t *icon_thumbnail = &xmb->thumbnails.icon;
-      bool show_icon_thumbnail        =
-               gfx_thumbnail_is_enabled(menu_st->thumbnail_path_data, GFX_THUMBNAIL_ICON)
-            && icon_thumbnail->status != GFX_THUMBNAIL_STATUS_MISSING;
+      bool show_icon_thumbnail =
+         gfx_thumbnail_is_enabled(menu_st->thumbnail_path_data, GFX_THUMBNAIL_ICON)
+      && icon_thumbnail->status == GFX_THUMBNAIL_STATUS_AVAILABLE;
+
 
       icon_thumbnail_drawn            = show_icon_thumbnail;
 
@@ -8436,9 +8444,9 @@ static void xmb_frame(void *data, video_frame_info_t *video_info)
          xmb_node_t *node             = (xmb_node_t*)selection_buf->list[selection].userdata;
          float gfx_icon_x_margin      = left_thumbnail_margin_x * (xmb->use_ps3_layout ? 1 : 0);
          float gfx_icon_x             = gfx_icon_x_margin;
-         float gfx_icon_y             = xmb->margins_screen_top + (xmb->icon_size / 1.5f);
+         float gfx_icon_y             = xmb->margins_screen_top + (xmb->icon_size * 1.2f);        
          float gfx_icon_width         = left_thumbnail_margin_width;
-         float gfx_icon_height        = xmb->icon_size * (xmb->use_ps3_layout ? 2 : 1.2f);
+         float gfx_icon_height = xmb->icon_size * settings->floats.menu_xmb_active_item_zoom;
          float gfx_icon_width_draw    = 0;
          float gfx_icon_height_draw   = 0;
          float playlist_extra_x       = 0;
@@ -8448,7 +8456,7 @@ static void xmb_frame(void *data, video_frame_info_t *video_info)
                gfx_icon_width, gfx_icon_height, 1.0f,
                &gfx_icon_width_draw, &gfx_icon_height_draw);
 
-         playlist_extra_x = xmb->icon_size + fabs(gfx_icon_width - gfx_icon_width_draw) / 2;
+         playlist_extra_x = xmb->icon_size + fabs(gfx_icon_width - gfx_icon_width_draw) / 1.85;
 
          if (xmb->is_playlist)
             gfx_icon_x += playlist_extra_x;
@@ -8763,11 +8771,18 @@ static void xmb_frame(void *data, video_frame_info_t *video_info)
                   && xmb->thumbnails_right_status_prev <= GFX_THUMBNAIL_STATUS_AVAILABLE
                   && xmb->thumbnails_right_status_prev != GFX_THUMBNAIL_STATUS_UNKNOWN));
       bool show_left_thumbnail  =
-               (gfx_thumbnail_is_enabled(menu_st->thumbnail_path_data, GFX_THUMBNAIL_LEFT))
-            && (  (xmb->thumbnails.left.status == GFX_THUMBNAIL_STATUS_AVAILABLE)
-               || (  xmb->thumbnails.left.status       < GFX_THUMBNAIL_STATUS_AVAILABLE
-                  && xmb->thumbnails_left_status_prev <= GFX_THUMBNAIL_STATUS_AVAILABLE
-                  && xmb->thumbnails_left_status_prev != GFX_THUMBNAIL_STATUS_UNKNOWN));
+         (gfx_thumbnail_is_enabled(menu_st->thumbnail_path_data, GFX_THUMBNAIL_LEFT))
+      && (  (xmb->thumbnails.left.status == GFX_THUMBNAIL_STATUS_AVAILABLE)
+         || (  xmb->thumbnails.left.status       < GFX_THUMBNAIL_STATUS_AVAILABLE
+            && xmb->thumbnails_left_status_prev <= GFX_THUMBNAIL_STATUS_AVAILABLE
+            && xmb->thumbnails_left_status_prev != GFX_THUMBNAIL_STATUS_UNKNOWN));
+
+         /* When using icon thumbnails, the playlist icon already shows
+         * the thumbnail image - suppress the right panel content thumbnail
+         * to avoid displaying the same image twice */
+      if (settings->uints.menu_icon_thumbnails != 0)
+         show_right_thumbnail = false;
+
 
       /* Check if we are using the proper PS3 layout,
        * or the aborted PSP layout */

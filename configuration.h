@@ -435,6 +435,8 @@ typedef struct settings
       float video_hdr_menu_nits;
       float video_hdr_paper_white_nits;
 
+      float menu_xmb_active_item_zoom; //added xmb menu zoom option 
+      
       float menu_scale_factor;
       float menu_widget_scale_factor;
       float menu_widget_scale_factor_windowed;
